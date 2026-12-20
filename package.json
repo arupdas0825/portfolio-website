@@ -71,6 +71,7 @@
     "ajv-keywords@5": {
       "ajv": "^8.20.0"
     },
-    "three": "$three"
+    "three": "$three",
+    "websocket-driver": "0.8.3"
   }
 }
