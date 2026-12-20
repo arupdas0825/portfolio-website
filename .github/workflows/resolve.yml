@@ -1,0 +1,28 @@
+name: Resolve dependency updates
+on: push
+permissions:
+  contents: read
+jobs:
+  resolve:
+    if: github.ref == 'refs/heads/audit/quality-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          cp package-lock.json original.json
+          npm install --package-lock-only --ignore-scripts --no-fund --no-audit
+          npm audit fix --package-lock-only --ignore-scripts --omit=dev --audit-level=critical || echo "Review residual advisories"
+          node <<'NODE'
+          const before=require('./original.json').packages
+          const after=require('./package-lock.json').packages
+          for(const k of new Set([...Object.keys(before),...Object.keys(after)])){
+            if(JSON.stringify(before[k])!==JSON.stringify(after[k])) console.log("CHANGE "+JSON.stringify([k,after[k]||null]))
+          }
+          console.log("ENDCHANGES")
+          NODE
